@@ -126,6 +126,93 @@ all = [
   ] },
 ]
 
+# --- startup dialog family ---------------------------------------------------
+# Pre-first-prompt modal screens (workspace trust, bypass-permissions accept,
+# dev-channels confirm, external-imports, theme/welcome onboarding). Blocked
+# here means "a human/driver keypress is required before claude can start" —
+# an API consumer can tighten its screen-scan cadence on this signal. The
+# consumer still identifies WHICH dialog from its own read (events carry no
+# matched rule), so anchors only need to be precise enough to avoid mid-turn
+# false idle shadowing (live_prompt_box at 950 outranks these when the input
+# box is actually rendered).
+
+[[rules]]
+id = "startup_trust_folder"
+state = "blocked"
+priority = 820
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+any = [
+  { contains = ["do you trust the files in this folder?"] },
+  { contains = ["is this a project you trust?"] },
+  { contains = ["yes, i trust this folder"] },
+]
+not = [
+  { regex = ['(?m)^\s*❯\s*$'] },
+  { regex = ['(?m)^\s*│\s*❯[^│]*│\s*$'] },
+]
+
+[[rules]]
+id = "startup_bypass_permissions"
+state = "blocked"
+priority = 820
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["bypass permissions mode"]
+any = [
+  { contains = ["yes, i accept"] },
+  { contains = ["no, exit"] },
+]
+not = [
+  { regex = ['(?m)^\s*❯\s*$'] },
+  { regex = ['(?m)^\s*│\s*❯[^│]*│\s*$'] },
+]
+
+[[rules]]
+id = "startup_dev_channels"
+state = "blocked"
+priority = 820
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["loading development channels"]
+not = [
+  { regex = ['(?m)^\s*❯\s*$'] },
+  { regex = ['(?m)^\s*│\s*❯[^│]*│\s*$'] },
+]
+
+[[rules]]
+id = "startup_external_imports"
+state = "blocked"
+priority = 820
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+contains = ["external claude.md", "imports"]
+not = [
+  { regex = ['(?m)^\s*❯\s*$'] },
+  { regex = ['(?m)^\s*│\s*❯[^│]*│\s*$'] },
+]
+
+[[rules]]
+id = "startup_onboarding_menu"
+state = "blocked"
+priority = 810
+region = "bottom_non_empty_lines(12)"
+visible_blocker = true
+any = [
+  { contains = ["choose the text style"] },
+  { contains = ["let's get started"] },
+  { contains = ["press enter to continue"] },
+]
+not = [
+  { contains = ["api key"] },
+  { contains = ["sign in"] },
+  { contains = ["log in"] },
+  { contains = ["authenticat"] },
+  { contains = ["oauth"] },
+  { regex = ['(?m)^\s*❯\s*$'] },
+  { regex = ['(?m)^\s*│\s*❯[^│]*│\s*$'] },
+]
+
 [[rules]]
 id = "legacy_no_prompt_blocker"
 state = "blocked"
